@@ -1,0 +1,91 @@
+@import "tailwindcss";
+
+@theme {
+  --color-army-dark: #122213;
+  --color-army-olive: #2e5530;
+  --color-army-green: #487e4c;
+  --color-army-light: #72a976;
+  --color-army-lime: #a3e635;
+  --color-army-gold: #eab308;
+  --color-glass: rgba(255, 255, 255, 0.05);
+  --color-glass-dark: rgba(0, 0, 0, 0.3);
+}
+
+:root {
+  --background: #f4f6f4;
+  --foreground: #1a2e1c;
+  --card: #ffffff;
+  --card-foreground: #1a2e1c;
+  --border: #e2e8f0;
+  --primary: #2e5530;
+  --primary-foreground: #ffffff;
+  --accent: #487e4c;
+  --accent-foreground: #ffffff;
+  --muted: #f1f5f9;
+  --muted-foreground: #64748b;
+  --glass-bg: rgba(255, 255, 255, 0.7);
+  --glass-border: rgba(46, 85, 48, 0.1);
+  --glow: 0 0 15px rgba(72, 126, 76, 0.15);
+}
+
+.dark {
+  --background: #0b130c;
+  --foreground: #ecfdf5;
+  --card: #122213;
+  --card-foreground: #ecfdf5;
+  --border: #223f24;
+  --primary: #a3e635;
+  --primary-foreground: #0b130c;
+  --accent: #487e4c;
+  --accent-foreground: #ecfdf5;
+  --muted: #1c351f;
+  --muted-foreground: #94a3b8;
+  --glass-bg: rgba(18, 34, 19, 0.65);
+  --glass-border: rgba(163, 230, 53, 0.1);
+  --glow: 0 0 20px rgba(163, 230, 53, 0.2);
+}
+
+body {
+  background-color: var(--background);
+  color: var(--foreground);
+  font-family: 'Outfit', 'Inter', system-ui, sans-serif;
+  transition: background-color 0.3s ease, color 0.3s ease;
+  overflow-x: hidden;
+}
+
+/* Glassmorphism utility */
+.glass-panel {
+  background: var(--glass-bg);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glow);
+}
+
+/* Custom scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--primary);
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--accent);
+}
+
+/* Shimmer animation */
+@keyframes shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+.animate-shimmer {
+  background: linear-gradient(90deg, rgba(255,255,255,0) 0%, rgba(255,255,255,0.1) 50%, rgba(255,255,255,0) 100%);
+  background-size: 200% 100%;
+  animation: shimmer 1.5s infinite;
+}
