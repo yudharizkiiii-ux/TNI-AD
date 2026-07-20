@@ -1,0 +1,1700 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>ArmyHub – Portal Digital Prajurit</title>
+  <meta name="description" content="Portal digital terpadu prajurit TNI untuk manajemen administrasi, pusat pembelajaran mandiri, pelacakan kebugaran jasmani, kesehatan, dan pengembangan karier." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #f4f6f4;
+      --fg: #1a2e1c;
+      --card: #ffffff;
+      --border: #e2e8f0;
+      --muted: #f1f5f9;
+      --muted-fg: #64748b;
+      --primary: #2e5530;
+      --primary-fg: #fff;
+      --accent: #487e4c;
+      --glass: rgba(255,255,255,0.75);
+      --glass-border: rgba(46,85,48,0.12);
+      --glow: 0 0 20px rgba(72,126,76,0.12);
+      --sidebar: #162717;
+      --sidebar-border: #223f24;
+      --army-lime: #a3e635;
+      --army-green: #487e4c;
+      --army-olive: #2e5530;
+      --army-light: #72a976;
+      --shadow: 0 4px 24px rgba(0,0,0,0.07);
+    }
+
+    html.dark {
+      --bg: #0b130c;
+      --fg: #ecfdf5;
+      --card: #122213;
+      --border: #223f24;
+      --muted: #1c351f;
+      --muted-fg: #94a3b8;
+      --primary: #a3e635;
+      --primary-fg: #0b130c;
+      --glass: rgba(18,34,19,0.65);
+      --glass-border: rgba(163,230,53,0.1);
+      --glow: 0 0 24px rgba(163,230,53,0.18);
+      --shadow: 0 4px 24px rgba(0,0,0,0.4);
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--fg);
+      font-family: 'Outfit', 'Inter', system-ui, sans-serif;
+      min-height: 100vh;
+      transition: background .3s, color .3s;
+      overflow-x: hidden;
+    }
+
+    a { color: inherit; text-decoration: none; }
+    button { cursor: pointer; border: none; font-family: inherit; }
+    input, select, textarea { font-family: inherit; }
+    ::-webkit-scrollbar { width: 5px; height: 5px; }
+    ::-webkit-scrollbar-thumb { background: var(--army-green); border-radius: 4px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+
+    /* LAYOUT */
+    .app { display: flex; min-height: 100vh; }
+
+    /* SIDEBAR */
+    .sidebar {
+      position: fixed; top: 0; left: 0; height: 100vh; width: 270px; z-index: 100;
+      background: linear-gradient(180deg, #162717 0%, #0b130c 100%);
+      border-right: 1px solid #223f24;
+      display: flex; flex-direction: column;
+      transition: transform .3s cubic-bezier(.4,0,.2,1);
+    }
+    .sidebar.closed { transform: translateX(-100%); }
+
+    .sidebar-logo {
+      padding: 22px 20px; border-bottom: 1px solid #223f24;
+      display: flex; align-items: center; gap: 12px; justify-content: space-between;
+    }
+    .logo-icon {
+      width: 42px; height: 42px; border-radius: 12px;
+      background: linear-gradient(135deg, var(--army-lime), var(--army-green));
+      display: flex; align-items: center; justify-content: center;
+      font-size: 20px; box-shadow: 0 4px 12px rgba(163,230,53,0.2);
+      flex-shrink: 0;
+    }
+    .logo-text h1 {
+      font-family: 'Outfit', sans-serif; font-weight: 900; font-size: 1.2rem;
+      letter-spacing: 2px; color: var(--army-lime); line-height: 1;
+    }
+    .logo-text p { font-size: .6rem; color: rgba(114,169,118,.8); letter-spacing: 1.5px; text-transform: uppercase; margin-top: 2px; }
+
+    .sidebar-close { display: none; background: none; color: var(--army-light); font-size: 1.2rem; padding: 4px; }
+
+    .sidebar-nav { padding: 16px 12px; flex: 1; overflow-y: auto; }
+    .nav-item {
+      display: flex; align-items: center; gap: 12px; padding: 11px 14px;
+      border-radius: 10px; font-size: .85rem; font-weight: 500;
+      color: var(--army-light); transition: all .2s; cursor: pointer;
+      margin-bottom: 2px; letter-spacing: .3px; border: none; background: none; width: 100%; text-align: left;
+    }
+    .nav-item:hover { background: #1e3420; color: #fff; }
+    .nav-item.active {
+      background: linear-gradient(90deg, var(--army-green), var(--army-olive));
+      color: var(--army-lime); border-left: 3px solid var(--army-lime);
+      box-shadow: 0 2px 12px rgba(72,126,76,.2);
+    }
+    .nav-icon { width: 18px; text-align: center; font-size: 1rem; flex-shrink: 0; }
+
+    .sidebar-footer { padding: 14px; border-top: 1px solid #223f24; }
+    .ai-btn {
+      width: 100%; padding: 9px; border-radius: 10px; font-weight: 800; font-size: .7rem;
+      text-transform: uppercase; letter-spacing: 1.5px; border: 1.5px solid var(--army-green);
+      color: var(--army-lime); background: none; display: flex; align-items: center; justify-content: center; gap: 6px;
+      transition: all .2s; margin-bottom: 10px;
+    }
+    .ai-btn:hover, .ai-btn.active { background: var(--army-lime); color: #122213; border-color: var(--army-lime); box-shadow: 0 4px 12px rgba(163,230,53,.25); }
+    .user-badge {
+      display: flex; align-items: center; gap: 10px; padding: 8px;
+      background: #101d11; border-radius: 10px; border: 1px solid rgba(34,63,36,.5);
+    }
+    .user-avatar {
+      width: 36px; height: 36px; border-radius: 50%;
+      background: var(--army-green); color: var(--army-lime);
+      display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: .9rem; flex-shrink: 0;
+    }
+    .user-info p:first-child { font-size: .75rem; font-weight: 700; color: #fff; }
+    .user-info p:last-child { font-size: .6rem; color: rgba(114,169,118,.8); }
+    .user-role { color: var(--army-lime); font-family: 'JetBrains Mono', monospace; }
+
+    /* MAIN */
+    .main { flex: 1; min-height: 100vh; display: flex; flex-direction: column; margin-left: 270px; transition: margin-left .3s; }
+    .main.full { margin-left: 0; }
+
+    /* HEADER */
+    .header {
+      position: sticky; top: 0; z-index: 50; background: var(--card);
+      border-bottom: 1px solid var(--border); padding: 14px 24px;
+      display: flex; align-items: center; justify-content: space-between;
+      box-shadow: var(--shadow); transition: background .3s;
+    }
+    .header-left { display: flex; align-items: center; gap: 12px; }
+    .menu-btn { display: none; background: none; color: var(--fg); padding: 8px; border-radius: 8px; font-size: 1.2rem; }
+    .header-title { font-weight: 800; font-size: 1rem; text-transform: uppercase; letter-spacing: 1px; font-family: 'Outfit', sans-serif; }
+    .header-sub { font-size: .7rem; color: var(--muted-fg); }
+    .header-right { display: flex; align-items: center; gap: 10px; }
+
+    .role-select-wrap {
+      display: flex; align-items: center; gap: 6px; background: var(--muted);
+      padding: 6px 10px; border-radius: 8px; border: 1px solid var(--border);
+      font-size: .72rem; font-weight: 600;
+    }
+    .role-select-wrap select {
+      background: none; border: none; outline: none; font-size: .72rem; font-weight: 600;
+      color: var(--fg); cursor: pointer;
+    }
+
+    .icon-btn {
+      width: 36px; height: 36px; border-radius: 9px; background: var(--muted);
+      border: 1px solid var(--border); display: flex; align-items: center; justify-content: center;
+      font-size: 1rem; color: var(--fg); transition: all .2s; position: relative;
+    }
+    .icon-btn:hover { background: var(--border); }
+    .notif-dot {
+      position: absolute; top: 5px; right: 5px; width: 8px; height: 8px;
+      background: #dc2626; border-radius: 50%; animation: ping 1s infinite;
+    }
+    @keyframes ping { 0%,100%{transform:scale(1);opacity:1} 50%{transform:scale(1.5);opacity:.7} }
+
+    /* NOTIFICATIONS PANEL */
+    .notif-panel {
+      position: absolute; top: 54px; right: 0; width: 320px; z-index: 200;
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 14px; box-shadow: var(--shadow); overflow: hidden; display: none;
+    }
+    .notif-panel.show { display: block; }
+    .notif-header {
+      padding: 14px 16px; border-bottom: 1px solid var(--border);
+      background: rgba(72,126,76,.08); display: flex; justify-content: space-between; align-items: center;
+    }
+    .notif-header span:first-child { font-size: .8rem; font-weight: 700; }
+    .notif-header button { font-size: .65rem; color: var(--army-green); font-weight: 700; background: none; border: none; }
+    .notif-list { max-height: 280px; overflow-y: auto; }
+    .notif-item {
+      padding: 12px 16px; border-bottom: 1px solid var(--border);
+      display: flex; gap: 10px; align-items: flex-start;
+      transition: background .2s;
+    }
+    .notif-item:hover { background: var(--muted); }
+    .notif-item.unread { background: rgba(72,126,76,.04); }
+    .notif-dot-side {
+      width: 7px; height: 7px; border-radius: 50%; margin-top: 5px;
+      background: var(--army-lime); flex-shrink: 0;
+    }
+    .notif-text { font-size: .72rem; color: var(--fg); line-height: 1.5; }
+    .notif-time { font-size: .62rem; color: var(--muted-fg); margin-top: 3px; }
+
+    /* CONTENT */
+    .content { flex: 1; padding: 24px; }
+
+    /* CARDS */
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 16px; padding: 24px; box-shadow: var(--shadow);
+    }
+    .card-title {
+      font-weight: 800; font-size: 1.1rem; font-family: 'Outfit', sans-serif;
+      color: var(--army-green); margin-bottom: 16px;
+    }
+    html.dark .card-title { color: var(--army-lime); }
+
+    /* GRID */
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    .grid-3 { display: grid; grid-template-columns: 2fr 1fr; gap: 20px; }
+    .grid-full { display: grid; grid-template-columns: 1fr; gap: 20px; }
+
+    /* HERO BANNER */
+    .hero-banner {
+      background: linear-gradient(135deg, #1c3a1e 0%, #0c180d 100%);
+      border-radius: 20px; padding: 32px; color: #fff;
+      display: flex; justify-content: space-between; align-items: center;
+      gap: 20px; border: 1px solid rgba(72,126,76,.2); position: relative; overflow: hidden;
+      box-shadow: 0 8px 32px rgba(0,0,0,.3);
+    }
+    .hero-banner::before {
+      content: ''; position: absolute; top: -40px; right: -40px;
+      width: 200px; height: 200px; background: rgba(163,230,53,.05); border-radius: 50%; filter: blur(40px);
+    }
+    .hero-badge {
+      display: inline-block; padding: 4px 12px; border-radius: 20px;
+      background: rgba(163,230,53,.15); border: 1px solid rgba(163,230,53,.3);
+      color: var(--army-lime); font-size: .65rem; font-weight: 700; text-transform: uppercase; letter-spacing: 1.5px;
+      margin-bottom: 8px;
+    }
+    .hero-title { font-size: 1.6rem; font-weight: 900; font-family: 'Outfit', sans-serif; letter-spacing: .5px; line-height: 1.2; }
+    .hero-sub { font-size: .8rem; color: rgba(114,169,118,.9); margin-top: 6px; }
+    .hero-stats { display: flex; gap: 12px; }
+    .hero-stat {
+      padding: 14px 18px; background: rgba(255,255,255,.05);
+      border-radius: 12px; border: 1px solid rgba(255,255,255,.1);
+      text-align: center; backdrop-filter: blur(8px);
+    }
+    .hero-stat-label { font-size: .6rem; color: var(--army-light); text-transform: uppercase; letter-spacing: 1px; }
+    .hero-stat-val { font-size: 1.6rem; font-weight: 900; color: var(--army-lime); line-height: 1.2; }
+    .hero-stat-unit { font-size: .65rem; color: #fff; }
+
+    /* SCHEDULE ITEM */
+    .schedule-item {
+      padding: 12px 14px; background: var(--muted); border-radius: 10px;
+      display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;
+    }
+    .schedule-item-info p { font-size: .82rem; font-weight: 700; }
+    .schedule-item-info span { font-size: .65rem; color: var(--muted-fg); }
+    .schedule-time {
+      font-size: .65rem; font-weight: 600; background: var(--card);
+      border: 1px solid var(--border); padding: 4px 8px; border-radius: 6px;
+      font-family: 'JetBrains Mono', monospace; white-space: nowrap;
+    }
+
+    /* ANNOUNCEMENT CARD */
+    .announcement {
+      padding: 14px; border-radius: 12px; margin-bottom: 10px;
+    }
+    .announcement.danger { background: rgba(220,38,38,.05); border: 1px solid rgba(220,38,38,.2); }
+    .announcement.info { background: rgba(72,126,76,.05); border: 1px solid rgba(72,126,76,.2); }
+    .ann-badge {
+      font-size: .58rem; font-weight: 800; text-transform: uppercase; letter-spacing: 1px;
+      padding: 2px 8px; border-radius: 4px; display: inline-block; margin-bottom: 6px;
+    }
+    .ann-badge.danger { background: #dc2626; color: #fff; }
+    .ann-badge.info { background: var(--army-green); color: #fff; }
+    .ann-title { font-size: .82rem; font-weight: 700; margin-bottom: 4px; }
+    .ann-desc { font-size: .7rem; color: var(--muted-fg); line-height: 1.5; }
+
+    /* WEATHER */
+    .weather-box {
+      background: linear-gradient(135deg, rgba(72,126,76,.12), rgba(163,230,53,.05));
+      border: 1px solid rgba(72,126,76,.15); border-radius: 12px;
+      padding: 16px; display: flex; justify-content: space-between; align-items: center;
+    }
+    .weather-temp { font-size: 2rem; font-weight: 900; }
+    .weather-status { font-size: .9rem; font-weight: 700; color: var(--army-green); }
+    html.dark .weather-status { color: var(--army-lime); }
+    .weather-details { font-size: .65rem; color: var(--muted-fg); margin-top: 2px; }
+    .weather-icon { font-size: 3rem; opacity: .85; }
+
+    /* CALENDAR ITEMS */
+    .cal-item { display: flex; align-items: center; gap: 14px; padding: 10px; border-radius: 10px; transition: background .2s; cursor: pointer; }
+    .cal-item:hover { background: var(--muted); }
+    .cal-day {
+      width: 46px; height: 46px; border-radius: 12px; background: rgba(72,126,76,.1);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      font-family: 'JetBrains Mono', monospace; flex-shrink: 0;
+    }
+    html.dark .cal-day { background: rgba(163,230,53,.1); }
+    .cal-day-num { font-size: .9rem; font-weight: 900; color: var(--army-green); line-height: 1; }
+    html.dark .cal-day-num { color: var(--army-lime); }
+    .cal-day-mo { font-size: .55rem; text-transform: uppercase; font-weight: 800; letter-spacing: 1px; }
+    .cal-title { font-size: .82rem; font-weight: 700; }
+    .cal-tag { font-size: .6rem; background: var(--muted); border: 1px solid var(--border); padding: 2px 7px; border-radius: 5px; color: var(--muted-fg); }
+
+    /* MODULES */
+    .module-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 14px; }
+    .module-card {
+      padding: 16px; border-radius: 14px; border: 1px solid var(--border);
+      background: var(--muted); transition: all .2s; cursor: pointer;
+    }
+    .module-card:hover { border-color: rgba(72,126,76,.4); transform: translateY(-2px); box-shadow: var(--shadow); }
+    .module-badge {
+      font-size: .58rem; font-weight: 800; text-transform: uppercase; letter-spacing: 1px;
+      padding: 2px 8px; border-radius: 6px; display: inline-block; margin-bottom: 8px;
+      background: rgba(72,126,76,.15); color: var(--army-green);
+    }
+    html.dark .module-badge { color: var(--army-lime); background: rgba(163,230,53,.1); }
+    .module-title { font-size: .82rem; font-weight: 700; margin-bottom: 4px; }
+    .module-sub { font-size: .65rem; color: var(--muted-fg); margin-bottom: 12px; }
+    .module-progress { height: 4px; background: var(--border); border-radius: 4px; overflow: hidden; }
+    .module-bar { height: 100%; background: linear-gradient(90deg, var(--army-green), var(--army-lime)); border-radius: 4px; transition: width 1s; }
+
+    /* VIDEO */
+    .video-thumb {
+      aspect-ratio: 16/9; border-radius: 14px; overflow: hidden; position: relative;
+      border: 1px solid rgba(72,126,76,.3);
+    }
+    .video-bg {
+      position: absolute; inset: 0; background-size: cover; background-position: center;
+      background-image: linear-gradient(135deg, #1c3a1e, #0c180d);
+    }
+    .video-overlay {
+      position: absolute; inset: 0;
+      background: linear-gradient(to top, rgba(0,0,0,.8) 0%, transparent 60%);
+      display: flex; flex-direction: column; justify-content: flex-end; padding: 20px;
+      color: #fff;
+    }
+    .video-duration { font-size: .65rem; font-family: 'JetBrains Mono', monospace; color: var(--army-lime); margin-bottom: 4px; }
+    .video-title { font-size: 1rem; font-weight: 800; }
+    .video-source { font-size: .65rem; color: rgba(255,255,255,.6); margin-top: 2px; }
+    .play-btn {
+      position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+      width: 60px; height: 60px; border-radius: 50%;
+      background: var(--army-lime); color: #122213; border: none; font-size: 1.2rem;
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 4px 20px rgba(163,230,53,.3); transition: all .2s;
+    }
+    .play-btn:hover { transform: translate(-50%, -50%) scale(1.08); }
+
+    /* QUIZ */
+    .quiz-question { padding: 12px; border-radius: 10px; border: 1px solid var(--border); background: var(--muted); margin-bottom: 12px; }
+    .quiz-question p { font-size: .75rem; font-weight: 700; margin-bottom: 8px; }
+    .quiz-option {
+      display: flex; align-items: center; gap: 8px; font-size: .72rem;
+      padding: 6px 8px; border-radius: 7px; cursor: pointer; transition: background .15s;
+    }
+    .quiz-option:hover { background: rgba(72,126,76,.1); }
+    .quiz-option input { accent-color: var(--army-green); }
+
+    /* FITNESS */
+    .fitness-input-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+    .form-group { display: flex; flex-direction: column; gap: 5px; }
+    .form-label { font-size: .72rem; font-weight: 600; color: var(--fg); }
+    .form-input {
+      padding: 9px 12px; border-radius: 9px; border: 1px solid var(--border);
+      background: var(--muted); color: var(--fg); font-size: .82rem; outline: none;
+      transition: border-color .2s;
+    }
+    .form-input:focus { border-color: var(--army-green); }
+    textarea.form-input { resize: vertical; min-height: 80px; }
+
+    /* TABLE */
+    .table-wrapper { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: .75rem; }
+    thead tr { border-bottom: 2px solid var(--border); }
+    th { padding: 10px 12px; text-align: left; font-size: .65rem; text-transform: uppercase; letter-spacing: .8px; color: var(--muted-fg); font-family: 'JetBrains Mono', monospace; }
+    tbody tr { border-bottom: 1px solid var(--border); transition: background .15s; }
+    tbody tr:hover { background: var(--muted); }
+    td { padding: 11px 12px; color: var(--fg); }
+
+    /* SCORE BADGE */
+    .score-badge { padding: 3px 8px; border-radius: 6px; font-weight: 800; font-size: .72rem; }
+    .score-pass { background: rgba(34,197,94,.12); color: #16a34a; }
+    .score-ok { background: rgba(234,179,8,.12); color: #b45309; }
+    .score-fail { background: rgba(220,38,38,.12); color: #dc2626; }
+
+    /* BARS SVG CHART */
+    .chart-area {
+      background: var(--muted); border-radius: 12px; padding: 20px;
+      border: 1px solid var(--border); height: 200px;
+      display: flex; align-items: flex-end; gap: 12px; overflow-x: auto;
+    }
+    .chart-bar-wrap { display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 60px; }
+    .chart-bar-outer { flex: 1; display: flex; align-items: flex-end; width: 100%; }
+    .chart-bar {
+      width: 100%; background: linear-gradient(to top, var(--army-green), var(--army-lime));
+      border-radius: 8px 8px 0 0; position: relative;
+      transition: height .6s cubic-bezier(.4,0,.2,1); box-shadow: 0 4px 12px rgba(72,126,76,.2);
+    }
+    .chart-bar-val { position: absolute; top: -18px; inset-x: 0; text-align: center; font-size: .65rem; font-weight: 800; color: var(--army-green); }
+    html.dark .chart-bar-val { color: var(--army-lime); }
+    .chart-bar-date { font-size: .55rem; color: var(--muted-fg); font-family: 'JetBrains Mono', monospace; text-align: center; }
+
+    /* DOCS */
+    .doc-card {
+      padding: 14px 16px; border-radius: 12px; border: 1px solid var(--border);
+      background: var(--muted); display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 10px; transition: all .2s;
+    }
+    .doc-card:hover { border-color: rgba(72,126,76,.3); }
+    .doc-info { display: flex; align-items: center; gap: 12px; }
+    .doc-icon {
+      width: 40px; height: 40px; border-radius: 10px;
+      background: rgba(72,126,76,.1); display: flex; align-items: center; justify-content: center;
+      font-size: 1.2rem; flex-shrink: 0;
+    }
+    .doc-title { font-size: .82rem; font-weight: 700; }
+    .doc-meta { display: flex; align-items: center; gap: 6px; font-size: .6rem; color: var(--muted-fg); margin-top: 3px; }
+    .doc-cat { background: var(--card); border: 1px solid var(--border); padding: 1px 7px; border-radius: 5px; font-family: 'JetBrains Mono', monospace; }
+    .download-btn { padding: 8px; border-radius: 8px; background: none; color: var(--army-green); transition: background .2s; font-size: 1rem; }
+    .download-btn:hover { background: rgba(72,126,76,.1); }
+
+    /* CAT FILTER */
+    .cat-filter { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+    .cat-btn {
+      padding: 6px 14px; border-radius: 8px; font-size: .72rem; font-weight: 600;
+      border: 1px solid var(--border); background: var(--card); color: var(--fg); transition: all .2s;
+    }
+    .cat-btn.active { background: var(--army-green); color: #fff; border-color: var(--army-green); }
+
+    /* SALARY */
+    .salary-row { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--border); font-size: .78rem; }
+    .salary-row:last-child { border: none; padding-top: 12px; font-size: .9rem; font-weight: 900; color: var(--army-green); }
+    html.dark .salary-row:last-child { color: var(--army-lime); }
+    .salary-val { font-family: 'JetBrains Mono', monospace; }
+
+    /* HEALTH */
+    .health-kv { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid var(--border); font-size: .78rem; }
+    .health-kv:last-child { border: none; }
+    .health-key { color: var(--muted-fg); }
+    .health-val { font-weight: 700; }
+
+    /* CAREER */
+    .checklist-item { display: flex; align-items: flex-start; gap: 10px; padding: 10px 12px; background: var(--muted); border-radius: 10px; margin-bottom: 8px; }
+    .check-icon { font-size: 1.1rem; flex-shrink: 0; margin-top: 1px; }
+    .check-text { font-size: .78rem; }
+    .check-done { text-decoration: line-through; color: var(--muted-fg); }
+
+    /* MAP */
+    .map-svg-area { background: linear-gradient(135deg, #122213, #1c351f); border-radius: 14px; padding: 16px; border: 1px solid rgba(72,126,76,.2); }
+    .map-svg-area svg { width: 100%; }
+    .map-building { cursor: pointer; transition: fill .2s; }
+    .map-building:hover { fill: #2d5a27 !important; }
+    .map-building.selected { fill: #2d7a34 !important; stroke: var(--army-lime) !important; stroke-width: 2px !important; }
+    .map-detail { padding: 16px; background: rgba(72,126,76,.08); border: 1px solid rgba(72,126,76,.2); border-radius: 12px; }
+    .map-detail-name { font-weight: 800; font-size: .9rem; color: var(--army-green); margin-bottom: 6px; }
+    html.dark .map-detail-name { color: var(--army-lime); }
+    .map-detail-desc { font-size: .72rem; color: var(--fg); line-height: 1.6; margin-bottom: 10px; }
+    .map-kv { display: flex; justify-content: space-between; font-size: .72rem; padding: 5px 0; border-bottom: 1px solid var(--border); }
+    .map-kv:last-child { border: none; }
+    .map-hint { font-size: .72rem; color: var(--muted-fg); text-align: center; padding: 40px 20px; font-style: italic; }
+
+    /* FORUM */
+    .forum-post {
+      background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+      padding: 18px; margin-bottom: 14px; box-shadow: var(--shadow);
+    }
+    .forum-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px; }
+    .forum-author { display: flex; align-items: center; gap: 10px; }
+    .forum-avatar {
+      width: 34px; height: 34px; border-radius: 50%; background: var(--army-green);
+      color: var(--army-lime); font-weight: 800; font-size: .85rem;
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .forum-name { font-size: .8rem; font-weight: 700; }
+    .forum-role { font-size: .58rem; background: rgba(72,126,76,.1); color: var(--army-green); padding: 1px 7px; border-radius: 4px; font-weight: 700; margin-top: 2px; display: inline-block; }
+    html.dark .forum-role { color: var(--army-lime); }
+    .forum-date { font-size: .62rem; color: var(--muted-fg); font-family: 'JetBrains Mono', monospace; }
+    .forum-body { font-size: .78rem; line-height: 1.6; margin-bottom: 12px; }
+    .forum-replies { padding-left: 20px; border-left: 2px solid rgba(72,126,76,.25); margin-bottom: 12px; }
+    .forum-reply { background: var(--muted); border-radius: 10px; padding: 10px 12px; margin-bottom: 8px; }
+    .forum-reply-head { display: flex; justify-content: space-between; margin-bottom: 4px; }
+    .forum-reply-name { font-size: .7rem; font-weight: 700; }
+    .forum-reply-date { font-size: .6rem; color: var(--muted-fg); font-family: 'JetBrains Mono', monospace; }
+    .forum-reply-body { font-size: .72rem; color: var(--fg); }
+    .forum-reply-form { display: flex; gap: 8px; }
+
+    /* AI CHAT */
+    .chat-wrap {
+      border-radius: 16px; border: 1px solid var(--border); overflow: hidden;
+      display: flex; flex-direction: column; height: 520px; box-shadow: var(--shadow);
+    }
+    .chat-header {
+      padding: 14px 18px; background: rgba(72,126,76,.08); border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; gap: 12px;
+    }
+    .chat-ai-icon {
+      width: 40px; height: 40px; border-radius: 12px; background: var(--army-green);
+      color: var(--army-lime); display: flex; align-items: center; justify-content: center; font-size: 1.1rem;
+    }
+    .chat-ai-name { font-size: .85rem; font-weight: 800; }
+    .chat-ai-sub { font-size: .65rem; color: var(--muted-fg); }
+    .chat-messages { flex: 1; padding: 16px; overflow-y: auto; background: var(--muted); display: flex; flex-direction: column; gap: 12px; }
+    .chat-msg { display: flex; }
+    .chat-msg.user { justify-content: flex-end; }
+    .chat-bubble {
+      max-width: 80%; padding: 10px 14px; border-radius: 14px;
+      font-size: .78rem; line-height: 1.6; box-shadow: 0 2px 8px rgba(0,0,0,.08);
+    }
+    .chat-msg.user .chat-bubble { background: var(--army-green); color: #fff; border-bottom-right-radius: 4px; }
+    .chat-msg.bot .chat-bubble { background: var(--card); color: var(--fg); border: 1px solid var(--border); border-bottom-left-radius: 4px; }
+    .chat-input-wrap { padding: 12px; border-top: 1px solid var(--border); display: flex; gap: 8px; background: var(--card); }
+    .chat-input { flex: 1; padding: 9px 14px; border-radius: 10px; border: 1px solid var(--border); background: var(--muted); color: var(--fg); font-size: .8rem; outline: none; }
+    .chat-input:focus { border-color: var(--army-green); }
+    .chat-send { padding: 9px 16px; background: var(--army-green); color: #fff; border-radius: 10px; font-weight: 700; font-size: .8rem; transition: background .2s; }
+    .chat-send:hover { background: var(--army-olive); }
+
+    /* BUTTONS */
+    .btn-primary {
+      padding: 9px 18px; background: var(--army-green); color: #fff;
+      border-radius: 10px; font-weight: 700; font-size: .8rem;
+      transition: background .2s, transform .1s; border: none;
+    }
+    .btn-primary:hover { background: var(--army-olive); }
+    .btn-primary:active { transform: scale(.97); }
+    .btn-outline {
+      padding: 8px 16px; border: 1.5px solid var(--army-green); color: var(--army-green);
+      border-radius: 10px; font-weight: 700; font-size: .8rem; background: none; transition: all .2s;
+    }
+    .btn-outline:hover { background: rgba(72,126,76,.1); }
+    .btn-danger-sm { background: none; color: #dc2626; border: none; font-size: 1rem; cursor: pointer; padding: 4px; border-radius: 6px; transition: background .15s; }
+    .btn-danger-sm:hover { background: rgba(220,38,38,.08); }
+
+    /* SEARCH */
+    .search-wrap { position: relative; }
+    .search-icon { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--muted-fg); font-size: .9rem; }
+    .search-input { width: 100%; padding: 9px 12px 9px 36px; border-radius: 10px; border: 1px solid var(--border); background: var(--muted); color: var(--fg); font-size: .8rem; outline: none; transition: border-color .2s; }
+    .search-input:focus { border-color: var(--army-green); }
+
+    /* TABS */
+    .tab { display: none; }
+    .tab.active { display: block; }
+
+    /* PIKET */
+    .piket-item { padding: 12px; background: var(--muted); border-radius: 10px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+    .piket-name { font-size: .82rem; font-weight: 700; }
+    .piket-shift { font-size: .65rem; color: var(--muted-fg); margin-top: 2px; }
+    .piket-status { font-size: .6rem; background: rgba(34,197,94,.1); color: #16a34a; padding: 3px 10px; border-radius: 20px; font-weight: 700; text-transform: uppercase; letter-spacing: .8px; }
+
+    /* CERTIFICATE MODAL */
+    .modal { position: fixed; inset: 0; background: rgba(0,0,0,.8); z-index: 999; display: none; align-items: center; justify-content: center; padding: 20px; }
+    .modal.show { display: flex; }
+    .cert-paper {
+      background: #f8f5ef; color: #2c1a0e; border: 8px double #2e5530;
+      border-radius: 8px; padding: 40px; text-align: center; max-width: 600px; width: 100%; position: relative;
+    }
+    .cert-close { position: absolute; top: 10px; right: 14px; background: none; border: none; font-size: 1.3rem; color: #64748b; cursor: pointer; }
+    .cert-heading { font-size: 1.5rem; font-weight: 900; letter-spacing: 3px; text-transform: uppercase; font-family: 'JetBrains Mono', monospace; color: #2e5530; }
+    .cert-sub { font-size: .6rem; text-transform: uppercase; letter-spacing: 2px; color: #64748b; margin: 4px 0 16px; }
+    .cert-divider { height: 3px; background: #2e5530; width: 80px; margin: 0 auto 24px; }
+    .cert-intro { font-size: .8rem; font-style: italic; color: #4a4a4a; margin-bottom: 8px; }
+    .cert-name { font-size: 2rem; font-weight: 900; font-family: 'Outfit', sans-serif; text-decoration: underline; margin: 8px 0; color: #1a1a1a; }
+    .cert-body { font-size: .82rem; line-height: 1.7; max-width: 420px; margin: 0 auto 24px; color: #2c2c2c; }
+    .cert-footer { display: flex; justify-content: space-between; border-top: 1px solid #c5a882; padding-top: 16px; }
+    .cert-footer-code { text-align: left; font-family: 'JetBrains Mono', monospace; font-size: .6rem; color: #64748b; }
+    .cert-footer-sign { text-align: center; font-family: 'JetBrains Mono', monospace; }
+    .cert-footer-sign .sign-line { width: 120px; border-bottom: 1px solid #333; margin: 0 auto 4px; }
+    .cert-footer-sign p { font-size: .58rem; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; }
+
+    /* OVERLAY for sidebar on mobile */
+    .sidebar-overlay { position: fixed; inset: 0; background: rgba(0,0,0,.5); z-index: 99; display: none; }
+    .sidebar-overlay.show { display: block; }
+
+    /* FEEDBACK box */
+    .info-box { padding: 12px 14px; border-radius: 10px; background: rgba(72,126,76,.08); border: 1px solid rgba(72,126,76,.2); font-size: .72rem; line-height: 1.6; }
+
+    /* RESPONSIVE */
+    @media (max-width: 900px) {
+      .grid-2, .grid-3 { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 768px) {
+      .sidebar { transform: translateX(-100%); }
+      .sidebar.open { transform: translateX(0); }
+      .sidebar-close { display: block; }
+      .main { margin-left: 0; }
+      .menu-btn { display: flex; }
+      .sidebar-overlay.show { display: block; }
+      .hero-banner { flex-direction: column; align-items: flex-start; }
+      .hero-stats { flex-wrap: wrap; }
+      .module-grid { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 480px) {
+      .module-grid { grid-template-columns: 1fr; }
+      .fitness-input-grid { grid-template-columns: 1fr; }
+      .hero-title { font-size: 1.2rem; }
+      .content { padding: 14px; }
+    }
+
+    /* UTILS */
+    .flex { display: flex; } .items-center { align-items: center; } .justify-between { justify-content: space-between; }
+    .gap-2 { gap: 8px; } .gap-3 { gap: 12px; }
+    .mt-2 { margin-top: 8px; } .mt-3 { margin-top: 12px; } .mt-4 { margin-top: 16px; }
+    .mb-2 { margin-bottom: 8px; } .mb-3 { margin-bottom: 12px; } .mb-4 { margin-bottom: 16px; }
+    .hidden { display: none !important; }
+    .w-full { width: 100%; }
+
+    /* FADE IN ANIMATION */
+    @keyframes fadeIn { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:none} }
+    .tab.active { animation: fadeIn .25s ease; }
+  </style>
+</head>
+<body>
+
+<!-- SIDEBAR OVERLAY (mobile) -->
+<div class="sidebar-overlay" id="sidebarOverlay" onclick="closeSidebar()"></div>
+
+<!-- CERTIFICATE MODAL -->
+<div class="modal" id="certModal">
+  <div class="cert-paper">
+    <button class="cert-close" onclick="closeCert()">✕</button>
+    <p class="cert-heading">Sertifikat Kelulusan</p>
+    <p class="cert-sub">Kualifikasi Pengetahuan Militer Terpadu</p>
+    <div class="cert-divider"></div>
+    <p class="cert-intro">Sertifikat ini secara resmi diberikan kepada:</p>
+    <p class="cert-name" id="certName">—</p>
+    <p class="cert-body">
+      Telah berhasil menyelesaikan Ujian Teori SOP dan Pembekalan Disiplin Militer Mandiri
+      dengan hasil memuaskan dan dinyatakan <strong>LULUS KUALIFIKASI</strong>.
+    </p>
+    <div class="cert-footer">
+      <div class="cert-footer-code">
+        <div>ID: <span id="certId">AH-2026-00000</span></div>
+        <div>TANGGAL: <span id="certDate">—</span></div>
+      </div>
+      <div class="cert-footer-sign">
+        <div class="sign-line"></div>
+        <p>Komando Latihan Satuan</p>
+        <p style="font-size:.52rem;color:#64748b">ARMYHUB DIGITAL VERIFIED</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="app">
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+      <div style="display:flex;align-items:center;gap:12px">
+        <div class="logo-icon">🛡️</div>
+        <div class="logo-text">
+          <h1>ARMYHUB</h1>
+          <p>Portal Digital Prajurit</p>
+        </div>
+      </div>
+      <button class="sidebar-close" onclick="closeSidebar()">✕</button>
+    </div>
+
+    <nav class="sidebar-nav" id="sidebarNav">
+      <button class="nav-item active" onclick="switchTab('dashboard', this)" id="nav-dashboard">
+        <span class="nav-icon">🏠</span> Dashboard
+      </button>
+      <button class="nav-item" onclick="switchTab('pembelajaran', this)" id="nav-pembelajaran">
+        <span class="nav-icon">📚</span> Pusat Pembelajaran
+      </button>
+      <button class="nav-item" onclick="switchTab('kebugaran', this)" id="nav-kebugaran">
+        <span class="nav-icon">🏃</span> Tes Kebugaran
+      </button>
+      <button class="nav-item" onclick="switchTab('dokumen', this)" id="nav-dokumen">
+        <span class="nav-icon">📋</span> Manajemen Dokumen
+      </button>
+      <button class="nav-item" onclick="switchTab('jadwal', this)" id="nav-jadwal">
+        <span class="nav-icon">📅</span> Jadwal & Piket
+      </button>
+      <button class="nav-item" onclick="switchTab('kesehatan', this)" id="nav-kesehatan">
+        <span class="nav-icon">🩺</span> Kesehatan
+      </button>
+      <button class="nav-item" onclick="switchTab('keuangan', this)" id="nav-keuangan">
+        <span class="nav-icon">💰</span> Keuangan Pribadi
+      </button>
+      <button class="nav-item" onclick="switchTab('karier', this)" id="nav-karier">
+        <span class="nav-icon">🎖️</span> Pengembangan Karier
+      </button>
+      <button class="nav-item" onclick="switchTab('peta', this)" id="nav-peta">
+        <span class="nav-icon">🗺️</span> Peta Lokasi Internal
+      </button>
+      <button class="nav-item" onclick="switchTab('forum', this)" id="nav-forum">
+        <span class="nav-icon">💬</span> Forum Internal
+      </button>
+    </nav>
+
+    <div class="sidebar-footer">
+      <button class="ai-btn" id="aiNavBtn" onclick="switchTab('ai', document.getElementById('aiNavBtn'))">
+        🤖 AI Assistant
+      </button>
+      <div class="user-badge">
+        <div class="user-avatar" id="userAvatarSidebar">P</div>
+        <div class="user-info">
+          <p>Sertu Danang Setiawan</p>
+          <p>Role: <span class="user-role" id="userRoleSidebar">Personel</span></p>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main" id="mainContent">
+    <!-- HEADER -->
+    <header class="header">
+      <div class="header-left">
+        <button class="menu-btn icon-btn" id="menuToggle" onclick="openSidebar()">☰</button>
+        <div>
+          <div class="header-title" id="headerTitle">Dashboard</div>
+          <div class="header-sub">Portal Manajemen Utama Komando Distrik</div>
+        </div>
+      </div>
+      <div class="header-right">
+        <div class="role-select-wrap">
+          👤
+          <select id="roleSelect" onchange="changeRole(this.value)">
+            <option value="Personel">Prajurit (Personel)</option>
+            <option value="Pelatih">Pelatih</option>
+            <option value="Komandan">Komandan</option>
+            <option value="Tenaga Medis">Tenaga Medis</option>
+            <option value="Admin">Administrator</option>
+          </select>
+        </div>
+        <button class="icon-btn" onclick="toggleTheme()" title="Ganti Tema" id="themeBtn">🌙</button>
+        <div style="position:relative">
+          <button class="icon-btn" onclick="toggleNotif()" id="notifBtn">
+            🔔
+            <div class="notif-dot" id="notifDot"></div>
+          </button>
+          <div class="notif-panel" id="notifPanel">
+            <div class="notif-header">
+              <span>Notifikasi Satuan</span>
+              <button onclick="markAllRead()">Tandai semua dibaca</button>
+            </div>
+            <div class="notif-list" id="notifList"></div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- CONTENT TABS -->
+    <div class="content">
+
+      <!-- =================== DASHBOARD =================== -->
+      <div class="tab active" id="tab-dashboard">
+        <div class="hero-banner mb-4">
+          <div>
+            <div class="hero-badge">🛡️ Komando Satuan Aktif</div>
+            <div class="hero-title">Selamat Datang, Prajurit!</div>
+            <div class="hero-sub">Semua administrasi, modul pembelajaran, dan samapta kebugaran terpantau aman dan terenkripsi.</div>
+          </div>
+          <div class="hero-stats">
+            <div class="hero-stat">
+              <div class="hero-stat-label">Samapta Terakhir</div>
+              <div class="hero-stat-val">89 <span class="hero-stat-unit">/100</span></div>
+            </div>
+            <div class="hero-stat">
+              <div class="hero-stat-label">Jaga Piket</div>
+              <div class="hero-stat-val" style="font-size:1.3rem">Kamis</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid-3">
+          <div style="display:flex;flex-direction:column;gap:20px">
+            <!-- Jadwal Harian -->
+            <div class="card">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid var(--border)">
+                <div class="card-title" style="margin:0">⏰ Jadwal Kegiatan Hari Ini</div>
+                <span style="font-size:.65rem;font-family:'JetBrains Mono',monospace;color:var(--muted-fg)">Senin, 20 Jul 2026</span>
+              </div>
+              <div class="schedule-item" style="border-left:4px solid #eab308">
+                <div class="schedule-item-info"><p>Apel Pagi & Pengecekan Personel</p><span>📍 Lapangan Utama</span></div>
+                <div class="schedule-time">05:00–05:45</div>
+              </div>
+              <div class="schedule-item" style="border-left:4px solid #a3e635">
+                <div class="schedule-item-info"><p>Latihan Fisik Mandiri / Samapta A</p><span>📍 Lapangan Upacara</span></div>
+                <div class="schedule-time">06:00–07:30</div>
+              </div>
+              <div class="schedule-item" style="border-left:4px solid #3b82f6">
+                <div class="schedule-item-info"><p>Pembekalan SOP V2 Patroli Wilayah</p><span>📍 Aula Sudirman</span></div>
+                <div class="schedule-time">08:00–11:30</div>
+              </div>
+              <div class="schedule-item" style="border-left:4px solid #a855f7">
+                <div class="schedule-item-info"><p>Pemeliharaan Senjata & Logistik</p><span>📍 Gudang Logistik</span></div>
+                <div class="schedule-time">13:30–15:30</div>
+              </div>
+              <div class="schedule-item" style="border-left:4px solid #eab308">
+                <div class="schedule-item-info"><p>Apel Sore</p><span>📍 Lapangan Utama</span></div>
+                <div class="schedule-time">16:00–16:30</div>
+              </div>
+            </div>
+
+            <!-- Pengumuman -->
+            <div class="card">
+              <div class="card-title">⚠️ Pengumuman Resmi Satuan</div>
+              <div class="announcement danger">
+                <div class="ann-badge danger">Penting</div>
+                <div class="ann-title">Pemeriksaan Berkala Kesehatan Semester II</div>
+                <div class="ann-desc">Diberitahukan kepada seluruh personel untuk melengkapi berkas administrasi kesehatan sebelum tanggal 25 Juli 2026.</div>
+              </div>
+              <div class="announcement info">
+                <div class="ann-badge info">Informasi</div>
+                <div class="ann-title">SOP Terbaru Patroli Perbatasan v3.1</div>
+                <div class="ann-desc">Dokumen baru telah tersedia di Pusat Manajemen Dokumen untuk diunduh dan dipelajari seluruh personel.</div>
+              </div>
+            </div>
+          </div>
+
+          <div style="display:flex;flex-direction:column;gap:20px">
+            <!-- Cuaca -->
+            <div class="card">
+              <div class="card-title">🌤️ Cuaca Satuan Hari Ini</div>
+              <div class="weather-box mb-3">
+                <div>
+                  <div class="weather-temp">29°C</div>
+                  <div class="weather-status">Cerah Berawan</div>
+                  <div class="weather-details">Kelembaban: 72% &nbsp;|&nbsp; Angin: 12 km/h</div>
+                </div>
+                <div class="weather-icon">⛅</div>
+              </div>
+              <div class="info-box">
+                💡 <strong>Rekomendasi:</strong> Kondisi sangat ideal untuk latihan lari luar ruangan (Samapta A) sore ini pukul 16:30.
+              </div>
+            </div>
+
+            <!-- Kalender -->
+            <div class="card">
+              <div class="card-title">📅 Kalender Kegiatan Terdekat</div>
+              <div class="cal-item">
+                <div class="cal-day"><div class="cal-day-num">22</div><div class="cal-day-mo">JUL</div></div>
+                <div><div class="cal-title">Ujian Teori SOP Patroli</div><span class="cal-tag">Pembelajaran</span></div>
+              </div>
+              <div class="cal-item">
+                <div class="cal-day"><div class="cal-day-num">25</div><div class="cal-day-mo">JUL</div></div>
+                <div><div class="cal-title">Apel Kehormatan Satuan</div><span class="cal-tag">Upacara</span></div>
+              </div>
+              <div class="cal-item">
+                <div class="cal-day"><div class="cal-day-num">28</div><div class="cal-day-mo">JUL</div></div>
+                <div><div class="cal-title">MCU Rutin Triwulan III</div><span class="cal-tag">Kesehatan</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- =================== PUSAT PEMBELAJARAN =================== -->
+      <div class="tab" id="tab-pembelajaran">
+        <div class="grid-3">
+          <div style="display:flex;flex-direction:column;gap:20px">
+            <div class="card">
+              <div class="card-title">📚 Modul Pelatihan Resmi</div>
+              <div class="module-grid" id="moduleGrid"></div>
+            </div>
+            <div class="card">
+              <div class="card-title">▶️ Video Pembelajaran</div>
+              <div class="video-thumb">
+                <div class="video-bg"></div>
+                <div class="video-overlay">
+                  <div class="video-duration">DURASI: 14:22</div>
+                  <div class="video-title">Teknik Navigasi & Membaca Kompas Prisma</div>
+                  <div class="video-source">Modul Resmi Pusat Pendidikan TNI AD</div>
+                </div>
+                <button class="play-btn">▶</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">🏅 Kuis Sertifikasi</div>
+            <p style="font-size:.72rem;color:var(--muted-fg);margin-bottom:14px;line-height:1.6">Selesaikan kuis 5 pertanyaan seputar SOP dan taktis militer dasar untuk mendapatkan Sertifikat Digital Satuan.</p>
+
+            <div id="quizStart">
+              <button class="btn-primary w-full" onclick="startQuiz()">Mulai Ujian Kuis</button>
+            </div>
+
+            <div id="quizForm" class="hidden">
+              <div id="quizQuestions"></div>
+              <button class="btn-primary w-full" onclick="submitQuiz()" id="submitQuizBtn">Kirim Jawaban</button>
+            </div>
+
+            <div id="quizResult" class="hidden">
+              <div style="padding:16px;background:rgba(72,126,76,.1);border:1px solid rgba(72,126,76,.2);border-radius:12px;text-align:center;margin-bottom:12px">
+                <div style="font-size:.75rem;margin-bottom:4px">Skor Anda:</div>
+                <div style="font-size:2.2rem;font-weight:900;color:var(--army-green)" id="quizScoreDisplay">0</div>
+                <div style="font-size:.65rem" id="quizResultLabel"></div>
+              </div>
+              <div id="certInputArea" class="hidden" style="margin-bottom:12px">
+                <input type="text" class="form-input w-full" id="certNameInput" placeholder="Masukkan Nama Lengkap Anda" style="margin-bottom:8px">
+                <button class="btn-primary w-full" onclick="showCert()">Tampilkan Sertifikat</button>
+              </div>
+              <button class="btn-outline w-full" onclick="resetQuiz()">Ulangi Ujian</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- =================== KEBUGARAN =================== -->
+      <div class="tab" id="tab-kebugaran">
+        <div class="grid-3">
+          <div class="card">
+            <div class="card-title">🏃 Input Hasil Latihan</div>
+            <div class="fitness-input-grid">
+              <div class="form-group">
+                <label class="form-label">Lari 3.200m (Menit)</label>
+                <input type="number" step="0.01" class="form-input" id="runInput" placeholder="Cth: 14.25">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Push-Up (1 Menit)</label>
+                <input type="number" class="form-input" id="pushupInput" placeholder="Cth: 50">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Sit-Up (1 Menit)</label>
+                <input type="number" class="form-input" id="situpInput" placeholder="Cth: 55">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Pull-Up (1 Menit)</label>
+                <input type="number" class="form-input" id="pullupInput" placeholder="Cth: 12">
+              </div>
+            </div>
+            <button class="btn-primary w-full" onclick="addFitnessLog()">Simpan & Hitung Nilai</button>
+            <div class="info-box mt-3">
+              ℹ️ Nilai kelulusan Samapta minimal <strong>70</strong>. Latihan rutin meningkatkan stamina kardio.
+            </div>
+          </div>
+
+          <div style="display:flex;flex-direction:column;gap:20px">
+            <div class="card">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+                <div class="card-title" style="margin:0">📊 Grafik Perkembangan Samapta</div>
+                <span style="font-size:.65rem;background:rgba(72,126,76,.1);color:var(--army-green);padding:2px 8px;border-radius:6px;font-weight:700">Skala 100</span>
+              </div>
+              <div class="chart-area" id="fitnessChart"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-title">📜 Riwayat Samapta Fisik</div>
+              <div class="table-wrapper">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Tanggal</th>
+                      <th>Lari</th>
+                      <th>Push-up</th>
+                      <th>Sit-up</th>
+                      <th>Pull-up</th>
+                      <th>Nilai</th>
+                      <th></th>
+                    </tr>
+                  </thead>
+                  <tbody id="fitnessTableBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- =================== DOKUMEN =================== -->
+      <div class="tab" id="tab-dokumen">
+        <div class="card">
+          <div class="card-title">📋 Manajemen Dokumen Satuan</div>
+          <div style="display:flex;flex-wrap:wrap;gap:12px;margin-bottom:16px;align-items:center">
+            <div class="search-wrap" style="flex:1;min-width:220px">
+              <span class="search-icon">🔍</span>
+              <input class="search-input" id="docSearch" placeholder="Cari surat dinas, SOP, atau buku saku..." oninput="renderDocs()">
+            </div>
+            <div class="cat-filter" id="catFilter" style="margin:0"></div>
+          </div>
+          <div id="docList"></div>
+          <div id="adminUpload" class="hidden" style="border:2px dashed rgba(72,126,76,.3);border-radius:12px;padding:20px;text-align:center;background:rgba(72,126,76,.03);margin-top:16px">
+            <p style="font-size:.78rem;font-weight:700;margin-bottom:4px">Panel Unggah Administrator</p>
+            <p style="font-size:.65rem;color:var(--muted-fg);margin-bottom:10px">Format: PDF, DOCX (Max 15MB)</p>
+            <button class="btn-primary" style="font-size:.72rem">+ Pilih Dokumen Baru</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- =================== JADWAL & PIKET =================== -->
+      <div class="tab" id="tab-jadwal">
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-title">📋 Daftar Piket Hari Ini</div>
+            <div class="piket-item"><div><div class="piket-name">Kapten Inf Joko S.</div><div class="piket-shift">Piket Perwira Pengawas</div></div><div class="piket-status">Siaga</div></div>
+            <div class="piket-item"><div><div class="piket-name">Serda Rahmat</div><div class="piket-shift">Piket Bintara Jaga Pos 1</div></div><div class="piket-status">Aktif</div></div>
+            <div class="piket-item"><div><div class="piket-name">Kopda Fajar</div><div class="piket-shift">Piket Tamtama Jaga Pos 2</div></div><div class="piket-status">Aktif</div></div>
+            <div class="piket-item"><div><div class="piket-name">Sertu Ckm (K) Amelia</div><div class="piket-shift">Piket Kesehatan Kesatriaan</div></div><div class="piket-status">Siaga</div></div>
+          </div>
+          <div class="card">
+            <div class="card-title">📅 Jadwal Latihan Mingguan</div>
+            <div style="display:grid;gap:12px">
+              <div style="padding:14px;border-radius:12px;border:1px solid var(--border);background:var(--muted)">
+                <div style="display:flex;justify-content:space-between;font-size:.65rem;color:var(--army-green);font-weight:700;margin-bottom:6px">
+                  <span>Senin, 20 Juli</span><span>06:00 WIB</span>
+                </div>
+                <div style="font-size:.82rem;font-weight:700">Latihan Samapta Mandiri Sektor A</div>
+                <span style="font-size:.6rem;background:var(--card);border:1px solid var(--border);padding:2px 8px;border-radius:5px">Fisik</span>
+              </div>
+              <div style="padding:14px;border-radius:12px;border:1px solid var(--border);background:var(--muted)">
+                <div style="display:flex;justify-content:space-between;font-size:.65rem;color:var(--army-green);font-weight:700;margin-bottom:6px">
+                  <span>Rabu, 22 Juli</span><span>08:00 WIB</span>
+                </div>
+                <div style="font-size:.82rem;font-weight:700">Latihan Menembak Senapan Ringan</div>
+                <span style="font-size:.6rem;background:var(--card);border:1px solid var(--border);padding:2px 8px;border-radius:5px">Senjata</span>
+              </div>
+              <div style="padding:14px;border-radius:12px;border:1px solid var(--border);background:var(--muted)">
+                <div style="display:flex;justify-content:space-between;font-size:.65rem;color:var(--army-green);font-weight:700;margin-bottom:6px">
+                  <span>Jumat, 24 Juli</span><span>13:30 WIB</span>
+                </div>
+                <div style="font-size:.82rem;font-weight:700">Pembekalan Teori Navigasi Darat</div>
+                <span style="font-size:.6rem;background:var(--card);border:1px solid var(--border);padding:2px 8px;border-radius:5px">Pembelajaran</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- =================== KESEHATAN =================== -->
+      <div class="tab" id="tab-kesehatan">
+        <div class="grid-3">
+          <div style="display:flex;flex-direction:column;gap:20px">
+            <div class="card">
+              <div class="card-title">🩺 Data MCU Anda</div>
+              <div style="padding:14px;background:rgba(72,126,76,.08);border:1px solid rgba(72,126,76,.2);border-radius:12px;margin-bottom:14px">
+                <div style="font-size:.65rem;color:var(--muted-fg)">Status MCU Terakhir</div>
+                <div style="font-size:1rem;font-weight:800;margin:4px 0">Sangat Sehat (Kategori I)</div>
+                <div style="font-size:.65rem;color:var(--muted-fg)">Tanggal Pemeriksaan: 15 Maret 2026</div>
+              </div>
+              <div class="health-kv"><span class="health-key">Tinggi / Berat Badan</span><span class="health-val">175 cm / 72 kg</span></div>
+              <div class="health-kv"><span class="health-key">Tekanan Darah</span><span class="health-val">120/80 mmHg</span></div>
+              <div class="health-kv"><span class="health-key">Golongan Darah</span><span class="health-val">O+</span></div>
+              <div class="health-kv"><span class="health-key">Riwayat Alergi</span><span class="health-val">Tidak Ada</span></div>
+            </div>
+          </div>
+
+          <div style="display:flex;flex-direction:column;gap:20px">
+            <div class="card">
+              <div class="card-title">💉 Riwayat Vaksin</div>
+              <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 12px;background:var(--muted);border-radius:10px;margin-bottom:8px">
+                <div><div style="font-size:.78rem;font-weight:700">Vaksin Booster Influenza</div><div style="font-size:.62rem;color:var(--muted-fg)">10 Jan 2026</div></div>
+                <span style="font-size:.6rem;background:rgba(34,197,94,.1);color:#16a34a;padding:3px 10px;border-radius:10px;font-weight:700">Selesai</span>
+              </div>
+              <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 12px;background:var(--muted);border-radius:10px;margin-bottom:8px">
+                <div><div style="font-size:.78rem;font-weight:700">Hepatitis B Dosis 3</div><div style="font-size:.62rem;color:var(--muted-fg)">15 Nov 2025</div></div>
+                <span style="font-size:.6rem;background:rgba(34,197,94,.1);color:#16a34a;padding:3px 10px;border-radius:10px;font-weight:700">Selesai</span>
+              </div>
+              <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 12px;background:var(--muted);border-radius:10px">
+                <div><div style="font-size:.78rem;font-weight:700">Tetanus Toksoid (TT)</div><div style="font-size:.62rem;color:var(--muted-fg)">05 Jun 2025</div></div>
+                <span style="font-size:.6rem;background:rgba(34,197,94,.1);color:#16a34a;padding:3px 10px;border-radius:10px;font-weight:700">Selesai</span>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-title">💡 Tips Kesehatan Prajurit</div>
+              <div style="padding:14px;background:var(--muted);border-radius:12px;border:1px solid var(--border)">
+                <div style="font-size:.8rem;font-weight:700;margin-bottom:6px">Pentingnya Hidrasi Selama Latihan</div>
+                <div style="font-size:.72rem;color:var(--muted-fg);line-height:1.6">Konsumsi air mineral minimal 3–4 liter per hari saat melaksanakan latihan jasmani di bawah terik matahari untuk mencegah dehidrasi tingkat sedang hingga berat.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- =================== KEUANGAN =================== -->
+      <div class="tab" id="tab-keuangan">
+        <div class="grid-3">
+          <div class="card">
+            <div class="card-title">💰 Kalkulator Gaji & Tunjangan</div>
+            <div class="form-group mb-3">
+              <label class="form-label">Pangkat Militer</label>
+              <select class="form-input" id="salaryRank" onchange="calcSalary()">
+                <option value="Prada">Prajurit Dua (Prada)</option>
+                <option value="Pratu">Prajurit Satu (Pratu)</option>
+                <option value="Sertu" selected>Sersan Satu (Sertu)</option>
+                <option value="Serka">Sersan Kepala (Serka)</option>
+                <option value="Letda">Letnan Dua (Letda)</option>
+                <option value="Lettu">Letnan Satu (Lettu)</option>
+                <option value="Mayor">Mayor</option>
+                <option value="Kolonel">Kolonel</option>
+                <option value="Jenderal">Jenderal</option>
+              </select>
+            </div>
+            <div class="form-group mb-3">
+              <label class="form-label">Jumlah Anak / Tanggungan</label>
+              <input type="number" min="0" max="5" value="2" class="form-input" id="salaryFamily" oninput="calcSalary()">
+            </div>
+            <div style="padding:16px;background:rgba(72,126,76,.08);border:1px solid rgba(72,126,76,.2);border-radius:12px;margin-top:8px">
+              <div style="font-size:.72rem;font-weight:700;margin-bottom:8px">Rincian Estimasi Pendapatan:</div>
+              <div class="salary-row"><span>Gaji Pokok</span><span class="salary-val" id="salBase">—</span></div>
+              <div class="salary-row"><span>Tunjangan Kinerja</span><span class="salary-val" id="salAllowance">—</span></div>
+              <div class="salary-row"><span>Tunjangan Keluarga</span><span class="salary-val" id="salFamily">—</span></div>
+              <div class="salary-row"><span>Total Pendapatan</span><span class="salary-val" id="salTotal">—</span></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">📒 Buku Catatan Pengeluaran</div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px">
+              <input type="text" class="form-input" id="expName" placeholder="Nama pengeluaran">
+              <input type="number" class="form-input" id="expAmount" placeholder="Jumlah (Rp)">
+            </div>
+            <button class="btn-primary w-full mb-3" onclick="addExpense()">+ Tambah Catatan</button>
+            <div class="table-wrapper">
+              <table>
+                <thead><tr><th>Tanggal</th><th>Deskripsi</th><th>Jumlah</th><th></th></tr></thead>
+                <tbody id="expenseTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- =================== KARIER =================== -->
+      <div class="tab" id="tab-karier">
+        <div class="grid-3">
+          <div class="card" style="grid-column:1/span 2">
+            <div class="card-title">✅ Checklist Kenaikan Pangkat (UKP)</div>
+            <p style="font-size:.72rem;color:var(--muted-fg);margin-bottom:16px;line-height:1.6">Pastikan seluruh poin kualifikasi telah dipenuhi sebelum usulan diserahkan ke Staf Personel.</p>
+            <div class="checklist-item">
+              <div class="check-icon">✅</div>
+              <div class="check-text check-done">Masa Dinas (MDP/MDB/MDT) memenuhi syarat minimal</div>
+            </div>
+            <div class="checklist-item">
+              <div class="check-icon">✅</div>
+              <div class="check-text check-done">Nilai Samapta Jasmani rata-rata minimal 70</div>
+            </div>
+            <div class="checklist-item">
+              <div class="check-icon">✅</div>
+              <div class="check-text check-done">Bebas catatan pelanggaran hukum/disiplin militer (Surat POM)</div>
+            </div>
+            <div class="checklist-item">
+              <div class="check-icon">⬜</div>
+              <div class="check-text">Lulus Penilaian Kesehatan MCU berkala Kategori I atau II</div>
+            </div>
+            <div class="checklist-item">
+              <div class="check-icon">⬜</div>
+              <div class="check-text">Sertifikasi kursus/pembekalan internal telah terunggah ke sistem</div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">🎓 Riwayat Pendidikan Militer</div>
+            <div style="padding:12px;background:var(--muted);border-radius:10px;margin-bottom:8px">
+              <div style="font-size:.78rem;font-weight:700">Pendidikan Pertama Bintara (Dikmaba)</div>
+              <div style="font-size:.62rem;color:var(--muted-fg);margin-top:3px">Secaba Rindam &bull; 2021</div>
+            </div>
+            <div style="padding:12px;background:var(--muted);border-radius:10px;margin-bottom:8px">
+              <div style="font-size:.78rem;font-weight:700">Pendidikan Kejuruan Inf (Dikjurba Inf)</div>
+              <div style="font-size:.62rem;color:var(--muted-fg);margin-top:3px">Pusdikif &bull; 2022</div>
+            </div>
+            <div style="padding:12px;background:var(--muted);border-radius:10px">
+              <div style="font-size:.78rem;font-weight:700">Kursus Bintara Pembina Desa (Susbabinsa)</div>
+              <div style="font-size:.62rem;color:var(--muted-fg);margin-top:3px">Kodam &bull; 2024</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- =================== PETA =================== -->
+      <div class="tab" id="tab-peta">
+        <div class="grid-3">
+          <div class="card" style="grid-column:1/span 2">
+            <div class="card-title">🗺️ Peta Tata Letak Pangkalan</div>
+            <p style="font-size:.72rem;color:var(--muted-fg);margin-bottom:14px">Klik bangunan pada peta interaktif untuk melihat detail informasi lokasi.</p>
+            <div class="map-svg-area">
+              <svg viewBox="0 0 800 420" xmlns="http://www.w3.org/2000/svg">
+                <!-- Lapangan -->
+                <rect class="map-building" id="map-lapangan" x="40" y="40" width="280" height="180" rx="12" fill="#2e5530" stroke="#a3e635" stroke-width="1.5" onclick="selectBuilding('lapangan')"/>
+                <text x="180" y="135" fill="#a3e635" text-anchor="middle" font-size="14" font-weight="700" font-family="JetBrains Mono" pointer-events="none">⚽ LAPANGAN</text>
+                <text x="180" y="154" fill="rgba(163,230,53,.7)" text-anchor="middle" font-size="11" font-family="JetBrains Mono" pointer-events="none">UPACARA & SAMAPTA</text>
+
+                <!-- Kantor -->
+                <rect class="map-building" id="map-kantor" x="370" y="40" width="160" height="90" rx="10" fill="#1b321c" stroke="#a3e635" stroke-width="1.5" onclick="selectBuilding('kantor')"/>
+                <text x="450" y="88" fill="#fff" text-anchor="middle" font-size="12" font-weight="700" font-family="JetBrains Mono" pointer-events="none">🏢 KANTOR UTAMA</text>
+
+                <!-- Klinik -->
+                <rect class="map-building" id="map-klinik" x="580" y="40" width="180" height="90" rx="10" fill="#1b321c" stroke="#a3e635" stroke-width="1.5" onclick="selectBuilding('klinik')"/>
+                <text x="670" y="88" fill="#fff" text-anchor="middle" font-size="12" font-weight="700" font-family="JetBrains Mono" pointer-events="none">🩺 KLINIK POSKES</text>
+
+                <!-- Aula -->
+                <rect class="map-building" id="map-aula" x="370" y="175" width="200" height="120" rx="10" fill="#1b321c" stroke="#a3e635" stroke-width="1.5" onclick="selectBuilding('aula')"/>
+                <text x="470" y="240" fill="#fff" text-anchor="middle" font-size="12" font-weight="700" font-family="JetBrains Mono" pointer-events="none">🏛️ AULA SUDIRMAN</text>
+
+                <!-- Gudang -->
+                <rect class="map-building" id="map-gudang" x="615" y="175" width="145" height="120" rx="10" fill="#1b321c" stroke="#a3e635" stroke-width="1.5" onclick="selectBuilding('gudang')"/>
+                <text x="688" y="240" fill="#fff" text-anchor="middle" font-size="12" font-weight="700" font-family="JetBrains Mono" pointer-events="none">📦 GUDANG LOG</text>
+
+                <!-- Kantin -->
+                <rect class="map-building" id="map-kantin" x="40" y="280" width="200" height="100" rx="10" fill="#2e5530" stroke="#a3e635" stroke-width="1.5" onclick="selectBuilding('kantin')"/>
+                <text x="140" y="335" fill="#fff" text-anchor="middle" font-size="12" font-weight="700" font-family="JetBrains Mono" pointer-events="none">🍽️ KANTIN & KOPERASI</text>
+
+                <!-- JALAN -->
+                <rect x="330" y="40" width="30" height="340" rx="0" fill="rgba(163,230,53,.06)"/>
+                <text x="345" y="220" fill="rgba(163,230,53,.3)" text-anchor="middle" font-size="10" font-family="JetBrains Mono" transform="rotate(-90,345,220)" pointer-events="none">JALAN UTAMA</text>
+              </svg>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">📍 Detail Lokasi</div>
+            <div id="mapDetail"><div class="map-hint">Silakan klik salah satu lokasi pada peta untuk melihat detail informasi.</div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- =================== FORUM =================== -->
+      <div class="tab" id="tab-forum">
+        <div class="grid-3">
+          <div class="card">
+            <div class="card-title">✍️ Kirim Diskusi Baru</div>
+            <textarea class="form-input w-full mb-3" id="forumInput" placeholder="Tulis pesan pengumuman atau diskusi internal satuan di sini..." rows="4"></textarea>
+            <button class="btn-primary w-full" onclick="addForumPost()">Kirim ke Forum</button>
+          </div>
+          <div id="forumList" style="display:flex;flex-direction:column;gap:0"></div>
+        </div>
+      </div>
+
+      <!-- =================== AI ASSISTANT =================== -->
+      <div class="tab" id="tab-ai">
+        <div style="max-width:760px;margin:0 auto">
+          <div class="chat-wrap">
+            <div class="chat-header">
+              <div class="chat-ai-icon">🤖</div>
+              <div>
+                <div class="chat-ai-name">Asisten AI ArmyHub</div>
+                <div class="chat-ai-sub">Siap menjawab regulasi, SOP, pembekalan, dan administrasi satuan</div>
+              </div>
+            </div>
+            <div class="chat-messages" id="chatMessages"></div>
+            <div class="chat-input-wrap">
+              <input type="text" class="chat-input" id="chatInput" placeholder="Tanyakan SOP patroli, syarat naik pangkat, atau jadwal latihan..." onkeydown="if(event.key==='Enter')sendChat()">
+              <button class="chat-send" onclick="sendChat()">Kirim ➤</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /content -->
+  </main>
+</div>
+
+<script>
+/* =================== DATA =================== */
+const SALARY_DATA = {
+  Prada:{base:1800000,allowance:800000}, Pratu:{base:1900000,allowance:850000},
+  Sertu:{base:2600000,allowance:1200000}, Serka:{base:2800000,allowance:1300000},
+  Letda:{base:3200000,allowance:1800000}, Lettu:{base:3500000,allowance:2000000},
+  Mayor:{base:4200000,allowance:2500000}, Kolonel:{base:5400000,allowance:3800000},
+  Jenderal:{base:6500000,allowance:5500000}
+};
+
+const MODULES = [
+  {title:"Dasar Pertolongan Medis (P3K)", type:"Video & E-Book", len:"45 menit", level:"Dasar", progress:75},
+  {title:"Protokol Komunikasi Radio Taktis", type:"E-Book & SOP", len:"30 menit", level:"Menengah", progress:40},
+  {title:"Navigasi Darat & Analisis Peta", type:"Video & Kuis", len:"60 menit", level:"Lanjutan", progress:20},
+  {title:"Tata Tertib Disiplin Militer", type:"SOP & Regulasi", len:"40 menit", level:"Dasar", progress:90},
+];
+
+const DOCS = [
+  {id:1, title:"SOP Patroli Wilayah Perbatasan", cat:"SOP", size:"2.4 MB", date:"2026-05-12"},
+  {id:2, title:"Undang-Undang Disiplin Militer No. 26", cat:"Regulasi", size:"4.1 MB", date:"2026-02-28"},
+  {id:3, title:"Buku Saku Pembinaan Jasmani Militer", cat:"Buku Saku", size:"1.8 MB", date:"2026-06-15"},
+  {id:4, title:"SOP Pengamanan Instalasi Vital Satuan", cat:"SOP", size:"3.2 MB", date:"2026-07-01"},
+  {id:5, title:"Surat Telegram Pemberitahuan Samapta", cat:"Surat Dinas", size:"850 KB", date:"2026-07-18"},
+];
+
+const MAP_INFO = {
+  lapangan:{name:"Lapangan Upacara & Samapta", desc:"Area terbuka untuk apel satuan, latihan fisik, lari 3.200m, dan olahraga voli/bola.", pic:"Serka Doni", status:"Terbuka – Digunakan tiap pagi/sore"},
+  kantor:{name:"Gedung Makodim / Kantor Utama", desc:"Pusat komando satuan, administrasi staf, dan ruang komandan.", pic:"Mayor Inf Hariyanto", status:"Aktif – Jam Operasional 07:00–16:00"},
+  klinik:{name:"Pos Kesehatan Satuan (Klinik)", desc:"Klinik internal untuk penanganan medis awal, konsultasi dokter militer, dan MCU.", pic:"Lettu Ckm dr. Rian", status:"24 Jam Siaga UGD"},
+  aula:{name:"Aula Serbaguna Jenderal Sudirman", desc:"Gedung pertemuan utama untuk pengarahan komandan, upacara indoor, dan acara sosial.", pic:"Sertu Budi", status:"Tersedia untuk Reservasi"},
+  gudang:{name:"Gudang Logistik & Material", desc:"Tempat penyimpanan logistik satuan, perlengkapan dinas, tenda, dan ransum.", pic:"Peltu Warsito", status:"Akses Terbatas – Butuh Izin Staf Log"},
+  kantin:{name:"Koperasi & Kantin Satuan", desc:"Kantin makan, mini market kebutuhan harian prajurit, dan tempat istirahat.", pic:"Ibu Indah", status:"Buka 07:00–18:00"},
+};
+
+const QUIZ_QUESTIONS = [
+  {id:1, q:"Berapa jarak standar minimal tes lari Samapta A bagi prajurit TNI?", opts:["2.400 Meter","3.200 Meter","4.000 Meter","12 Menit Bebas"], ans:1},
+  {id:2, q:"Tindakan pertama dalam pertolongan korban patah tulang adalah...", opts:["Meluruskan paksa tulang","Memasang bidai/spalk (imobilisasi)","Mengoleskan balsam hangat","Memijat area cedera"], ans:1},
+  {id:3, q:"Menurut SOP Patroli, jumlah minimal personel dalam satu regu patroli jalan kaki adalah...", opts:["3 Orang","5 Orang","10 Orang","12 Orang"], ans:2},
+  {id:4, q:"Dokumen militer berkode Rahasia (R) harus disimpan di dalam...", opts:["Meja kerja biasa","Lemari besi terkunci dengan audit log akses","Google Drive pribadi","Flashdisk umum"], ans:1},
+  {id:5, q:"Berapa lama masa berlaku pemeriksaan kesehatan berkala (MCU) prajurit?", opts:["3 Bulan","6 Bulan","1 Tahun","2 Tahun"], ans:2},
+];
+
+const NOTIFICATIONS = [
+  {text:"Jadwal Latihan Menembak Senjata Ringan besok pukul 07:30", unread:true, time:"5 menit lalu"},
+  {text:"Medical Check-Up berkala Anda tersisa 3 hari lagi", unread:true, time:"2 jam lalu"},
+  {text:"Dokumen SOP Patroli Bersama v2 telah diunggah ke Pusat Dokumen", unread:false, time:"1 hari lalu"},
+];
+
+const AI_RESPONSES = [
+  {kw:["sop","prosedur","patroli","patrol"], res:"Berdasarkan SOP No. 12/Patroli/2026: Setiap regu patroli wajib membawa ransum operasional 3 hari, peta topografi sektor, radio transceiver VHF berenkripsi, serta checkpoint laporan via satelit setiap 4 jam sekali ke pos komando pusat."},
+  {kw:["pangkat","naik pangkat","karier","promosi"], res:"Persyaratan KP Reguler: (1) Masa Dinas Perwira/Bintara/Tamtama memenuhi standar minimal, (2) Nilai samapta jasmani minimal 70, (3) Bebas catatan pelanggaran dari POM dan Ankum, (4) Lulus seleksi administrasi dan MCU berkala."},
+  {kw:["samapta","fisik","lari","push","sit-up","pullup"], res:"Untuk memaksimalkan Samapta B: lakukan latihan interval 3x/minggu. Lari 5 km untuk stamina kardio, kombinasikan dengan calisthenics harian berpola piramida. Target nilai kelulusan minimal 70."},
+  {kw:["kesehatan","vaksin","mcu","medical"], res:"MCU wajib diikuti setiap 1 tahun sekali. Vaksin booster difteri dan hepatitis terbaru dijadwalkan setiap Jumat minggu pertama di Poskes Kodim."},
+  {kw:["gaji","tunjangan","pendapatan","keuangan","salary"], res:"Gunakan Kalkulator Gaji di modul Keuangan Pribadi untuk estimasi lengkap berdasarkan pangkat dan jumlah tanggungan keluarga."},
+];
+
+/* =================== STATE =================== */
+let fitnessLogs = JSON.parse(localStorage.getItem('army_fitness')||'[{"id":1,"date":"2026-07-10","run":14.5,"pushups":48,"situps":52,"pullups":12,"score":82},{"id":2,"date":"2026-07-15","run":13.8,"pushups":55,"situps":56,"pullups":14,"score":89}]');
+let expenses = JSON.parse(localStorage.getItem('army_expenses')||'[{"id":1,"name":"Konsumsi Kantin","amount":150000,"date":"2026-07-18"},{"id":2,"name":"Iuran Satuan","amount":50000,"date":"2026-07-19"}]');
+let forumPosts = JSON.parse(localStorage.getItem('army_forum')||'[{"id":1,"author":"Lettu Inf Budianto","role":"Pelatih","content":"Mohon izin mengingatkan, besok pagi pukul 06.00 WIB akan dilaksanakan samapta berkala di Lapangan Udara Satuan.","date":"2026-07-20 09:30","replies":[{"author":"Sertu Danang","content":"Siap, laksanakan komandan!","date":"2026-07-20 09:35"}]},{"id":2,"author":"Kopda Saputra","role":"Personel","content":"Ada yang tahu jadwal piket terbaru untuk Kompi B minggu ini?","date":"2026-07-20 11:15","replies":[]}]');
+let chatMessages = [];
+let quizAnswers = {};
+let quizScore = null;
+let currentRole = 'Personel';
+let docCategory = 'Semua';
+let notifList = [...NOTIFICATIONS];
+let darkMode = localStorage.getItem('army_theme') !== 'light';
+let selectedBuilding = null;
+
+/* =================== THEME =================== */
+function applyTheme() {
+  document.documentElement.classList.toggle('dark', darkMode);
+  document.getElementById('themeBtn').textContent = darkMode ? '🌙' : '☀️';
+  localStorage.setItem('army_theme', darkMode ? 'dark' : 'light');
+}
+function toggleTheme() { darkMode = !darkMode; applyTheme(); }
+applyTheme();
+
+/* =================== SIDEBAR =================== */
+function openSidebar() {
+  document.getElementById('sidebar').classList.add('open');
+  document.getElementById('sidebarOverlay').classList.add('show');
+}
+function closeSidebar() {
+  document.getElementById('sidebar').classList.remove('open');
+  document.getElementById('sidebarOverlay').classList.remove('show');
+}
+
+/* =================== TABS =================== */
+const TAB_LABELS = {
+  dashboard:'Dashboard', pembelajaran:'Pusat Pembelajaran', kebugaran:'Tes Kebugaran',
+  dokumen:'Manajemen Dokumen', jadwal:'Jadwal & Piket', kesehatan:'Kesehatan',
+  keuangan:'Keuangan Pribadi', karier:'Pengembangan Karier', peta:'Peta Lokasi Internal',
+  forum:'Forum Internal', ai:'AI Assistant Militer'
+};
+
+function switchTab(id, btn) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + id).classList.add('active');
+  if (btn) btn.classList.add('active');
+  document.getElementById('headerTitle').textContent = TAB_LABELS[id] || id;
+  closeSidebar();
+  // Side effects
+  if (id === 'kebugaran') renderFitness();
+  if (id === 'keuangan') { calcSalary(); renderExpenses(); }
+  if (id === 'forum') renderForum();
+  if (id === 'ai' && chatMessages.length === 0) initChat();
+  if (id === 'pembelajaran') renderModules();
+}
+
+/* =================== NOTIFICATIONS =================== */
+function renderNotifs() {
+  const list = document.getElementById('notifList');
+  list.innerHTML = notifList.map(n => `
+    <div class="notif-item ${n.unread?'unread':''}">
+      <div class="notif-dot-side" style="${n.unread?'':'background:transparent'}"></div>
+      <div>
+        <div class="notif-text">${n.text}</div>
+        <div class="notif-time">${n.time}</div>
+      </div>
+    </div>`).join('');
+  document.getElementById('notifDot').style.display = notifList.some(n=>n.unread) ? 'block' : 'none';
+}
+function toggleNotif() { document.getElementById('notifPanel').classList.toggle('show'); }
+function markAllRead() { notifList = notifList.map(n=>({...n, unread:false})); renderNotifs(); }
+document.addEventListener('click', e => {
+  if (!e.target.closest('#notifBtn') && !e.target.closest('#notifPanel')) {
+    document.getElementById('notifPanel').classList.remove('show');
+  }
+});
+renderNotifs();
+
+/* =================== ROLE =================== */
+function changeRole(v) {
+  currentRole = v;
+  document.getElementById('userRoleSidebar').textContent = v;
+  document.getElementById('userAvatarSidebar').textContent = v.charAt(0);
+  const up = document.getElementById('adminUpload');
+  if (up) up.classList.toggle('hidden', v !== 'Admin');
+}
+
+/* =================== MODULES =================== */
+function renderModules() {
+  document.getElementById('moduleGrid').innerHTML = MODULES.map(m => `
+    <div class="module-card">
+      <div class="module-badge">${m.level}</div>
+      <div class="module-title">${m.title}</div>
+      <div class="module-sub">${m.type} • ${m.len}</div>
+      <div class="module-progress"><div class="module-bar" style="width:${m.progress}%"></div></div>
+      <div style="display:flex;justify-content:space-between;margin-top:6px">
+        <span style="font-size:.6rem;color:var(--muted-fg)">${m.progress}% selesai</span>
+        <button style="font-size:.62rem;font-weight:700;color:var(--army-green);background:none;border:none;cursor:pointer">Lanjut ›</button>
+      </div>
+    </div>`).join('');
+}
+
+/* =================== QUIZ =================== */
+function startQuiz() {
+  quizAnswers = {};
+  quizScore = null;
+  document.getElementById('quizStart').classList.add('hidden');
+  document.getElementById('quizResult').classList.add('hidden');
+  document.getElementById('quizForm').classList.remove('hidden');
+  document.getElementById('quizQuestions').innerHTML = QUIZ_QUESTIONS.map(q => `
+    <div class="quiz-question">
+      <p>${q.id}. ${q.q}</p>
+      ${q.opts.map((o, i) => `
+        <label class="quiz-option">
+          <input type="radio" name="q${q.id}" value="${i}" onchange="quizAnswers[${q.id}]=${i}">
+          ${o}
+        </label>`).join('')}
+    </div>`).join('');
+}
+
+function submitQuiz() {
+  let score = 0;
+  QUIZ_QUESTIONS.forEach(q => { if (quizAnswers[q.id] === q.ans) score += 20; });
+  quizScore = score;
+  document.getElementById('quizForm').classList.add('hidden');
+  document.getElementById('quizResult').classList.remove('hidden');
+  const disp = document.getElementById('quizScoreDisplay');
+  disp.textContent = score + ' / 100';
+  disp.style.color = score >= 80 ? 'var(--army-green)' : '#dc2626';
+  document.getElementById('quizResultLabel').innerHTML = score >= 80
+    ? '<span style="color:#16a34a;font-weight:800;text-transform:uppercase;font-size:.65rem">✅ Lulus Kualifikasi!</span>'
+    : '<span style="color:#dc2626;font-weight:800;text-transform:uppercase;font-size:.65rem">❌ Belum Lulus (Min. 80)</span>';
+  if (score >= 80) document.getElementById('certInputArea').classList.remove('hidden');
+  else document.getElementById('certInputArea').classList.add('hidden');
+}
+
+function resetQuiz() {
+  document.getElementById('quizResult').classList.add('hidden');
+  document.getElementById('quizStart').classList.remove('hidden');
+}
+
+function showCert() {
+  const name = document.getElementById('certNameInput').value.trim();
+  if (!name) { alert('Masukkan nama lengkap Anda terlebih dahulu.'); return; }
+  document.getElementById('certName').textContent = name;
+  document.getElementById('certId').textContent = 'AH-2026-' + (Math.floor(Math.random()*90000)+10000);
+  document.getElementById('certDate').textContent = new Date().toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'});
+  document.getElementById('certModal').classList.add('show');
+}
+function closeCert() { document.getElementById('certModal').classList.remove('show'); }
+
+/* =================== FITNESS =================== */
+function calcScore(run, pushups, situps, pullups) {
+  const r = Math.max(0, Math.min(100, Math.round(100 - (run - 12) * 8)));
+  const p = Math.min(100, pushups * 1.8);
+  const s = Math.min(100, situps * 1.8);
+  const pu = Math.min(100, pullups * 7);
+  return Math.round((r + p + s + pu) / 4);
+}
+
+function addFitnessLog() {
+  const run = parseFloat(document.getElementById('runInput').value);
+  const pu = parseInt(document.getElementById('pushupInput').value);
+  const su = parseInt(document.getElementById('situpInput').value);
+  const pull = parseInt(document.getElementById('pullupInput').value);
+  if ([run,pu,su,pull].some(isNaN)) { alert('Mohon isi semua kolom latihan.'); return; }
+  const score = calcScore(run, pu, su, pull);
+  fitnessLogs.push({ id: Date.now(), date: new Date().toISOString().split('T')[0], run, pushups: pu, situps: su, pullups: pull, score });
+  localStorage.setItem('army_fitness', JSON.stringify(fitnessLogs));
+  ['runInput','pushupInput','situpInput','pullupInput'].forEach(id => document.getElementById(id).value = '');
+  renderFitness();
+}
+
+function deleteFitness(id) {
+  fitnessLogs = fitnessLogs.filter(l => l.id !== id);
+  localStorage.setItem('army_fitness', JSON.stringify(fitnessLogs));
+  renderFitness();
+}
+
+function renderFitness() {
+  // Chart
+  const chart = document.getElementById('fitnessChart');
+  chart.innerHTML = fitnessLogs.map(log => {
+    const h = Math.max(20, log.score);
+    const colorClass = log.score >= 80 ? '#a3e635' : log.score >= 70 ? '#eab308' : '#ef4444';
+    return `<div class="chart-bar-wrap" style="height:100%;justify-content:flex-end">
+      <div class="chart-bar" style="height:${h}%;background:linear-gradient(to top,var(--army-olive),${colorClass});min-height:20px">
+        <span class="chart-bar-val">${log.score}</span>
+      </div>
+      <div class="chart-bar-date">${log.date.slice(5)}</div>
+    </div>`;
+  }).join('');
+
+  // Table
+  const tbody = document.getElementById('fitnessTableBody');
+  tbody.innerHTML = fitnessLogs.map(log => `
+    <tr>
+      <td>${log.date}</td>
+      <td>${log.run} mnt</td>
+      <td>${log.pushups}x</td>
+      <td>${log.situps}x</td>
+      <td>${log.pullups}x</td>
+      <td><span class="score-badge ${log.score>=80?'score-pass':log.score>=70?'score-ok':'score-fail'}">${log.score}</span></td>
+      <td><button class="btn-danger-sm" onclick="deleteFitness(${log.id})">🗑</button></td>
+    </tr>`).join('');
+}
+
+/* =================== DOCS =================== */
+const DOC_CATS = ['Semua', 'SOP', 'Regulasi', 'Buku Saku', 'Surat Dinas'];
+
+function initDocs() {
+  document.getElementById('catFilter').innerHTML = DOC_CATS.map(c => `
+    <button class="cat-btn ${c==='Semua'?'active':''}" onclick="filterDocs('${c}', this)">${c}</button>`).join('');
+  renderDocs();
+}
+
+function filterDocs(cat, btn) {
+  docCategory = cat;
+  document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderDocs();
+}
+
+function renderDocs() {
+  const q = (document.getElementById('docSearch')||{}).value || '';
+  const filtered = DOCS.filter(d => (docCategory === 'Semua' || d.cat === docCategory) && d.title.toLowerCase().includes(q.toLowerCase()));
+  document.getElementById('docList').innerHTML = filtered.map(d => `
+    <div class="doc-card">
+      <div class="doc-info">
+        <div class="doc-icon">📄</div>
+        <div>
+          <div class="doc-title">${d.title}</div>
+          <div class="doc-meta">
+            <span class="doc-cat">${d.cat}</span>
+            <span>•</span><span>${d.size}</span>
+            <span>•</span><span>${d.date}</span>
+          </div>
+        </div>
+      </div>
+      <button class="download-btn" title="Download">⬇</button>
+    </div>`).join('');
+}
+initDocs();
+
+/* =================== SALARY =================== */
+function calcSalary() {
+  const rank = document.getElementById('salaryRank')?.value || 'Sertu';
+  const fam = parseInt(document.getElementById('salaryFamily')?.value || 2);
+  const d = SALARY_DATA[rank] || {base:2000000,allowance:1000000};
+  const child = fam * 150000;
+  const total = d.base + d.allowance + child;
+  const fmt = n => 'Rp ' + n.toLocaleString('id-ID');
+  document.getElementById('salBase').textContent = fmt(d.base);
+  document.getElementById('salAllowance').textContent = fmt(d.allowance);
+  document.getElementById('salFamily').textContent = fmt(child);
+  document.getElementById('salTotal').textContent = fmt(total);
+}
+
+/* =================== EXPENSES =================== */
+function addExpense() {
+  const name = document.getElementById('expName').value.trim();
+  const amount = parseFloat(document.getElementById('expAmount').value);
+  if (!name || isNaN(amount)) { alert('Isi nama dan jumlah pengeluaran.'); return; }
+  expenses.push({ id: Date.now(), name, amount, date: new Date().toISOString().split('T')[0] });
+  localStorage.setItem('army_expenses', JSON.stringify(expenses));
+  document.getElementById('expName').value = '';
+  document.getElementById('expAmount').value = '';
+  renderExpenses();
+}
+
+function deleteExpense(id) {
+  expenses = expenses.filter(e => e.id !== id);
+  localStorage.setItem('army_expenses', JSON.stringify(expenses));
+  renderExpenses();
+}
+
+function renderExpenses() {
+  const tbody = document.getElementById('expenseTableBody');
+  if (!tbody) return;
+  tbody.innerHTML = expenses.map(e => `
+    <tr>
+      <td>${e.date}</td>
+      <td>${e.name}</td>
+      <td style="font-family:'JetBrains Mono',monospace">Rp ${e.amount.toLocaleString('id-ID')}</td>
+      <td><button class="btn-danger-sm" onclick="deleteExpense(${e.id})">🗑</button></td>
+    </tr>`).join('');
+}
+
+/* =================== MAP =================== */
+function selectBuilding(key) {
+  document.querySelectorAll('.map-building').forEach(el => el.classList.remove('selected'));
+  document.getElementById('map-' + key)?.classList.add('selected');
+  selectedBuilding = key;
+  const info = MAP_INFO[key];
+  document.getElementById('mapDetail').innerHTML = `
+    <div class="map-detail">
+      <div class="map-detail-name">${info.name}</div>
+      <div class="map-detail-desc">${info.desc}</div>
+      <div class="map-kv"><span style="color:var(--muted-fg)">Penanggung Jawab</span><span style="font-weight:700">${info.pic}</span></div>
+      <div class="map-kv"><span style="color:var(--muted-fg)">Status Operasional</span><span style="font-weight:700">${info.status}</span></div>
+    </div>`;
+}
+
+/* =================== FORUM =================== */
+function addForumPost() {
+  const txt = document.getElementById('forumInput').value.trim();
+  if (!txt) return;
+  const author = currentRole === 'Komandan' ? 'Letkol Inf Suhartono (Dandim)' : currentRole === 'Pelatih' ? 'Mayor Inf Hariyanto' : 'Pratu Riski';
+  forumPosts.unshift({ id: Date.now(), author, role: currentRole, content: txt, date: new Date().toISOString().slice(0,16).replace('T',' '), replies: [] });
+  localStorage.setItem('army_forum', JSON.stringify(forumPosts));
+  document.getElementById('forumInput').value = '';
+  renderForum();
+}
+
+function addReply(postId) {
+  const input = document.getElementById('reply-' + postId);
+  if (!input || !input.value.trim()) return;
+  const author = currentRole === 'Komandan' ? 'Letkol Inf Suhartono (Dandim)' : currentRole === 'Pelatih' ? 'Mayor Inf Hariyanto' : 'Pratu Riski';
+  const post = forumPosts.find(p => p.id === postId);
+  if (post) {
+    post.replies.push({ author, content: input.value.trim(), date: new Date().toISOString().slice(0,16).replace('T',' ') });
+    localStorage.setItem('army_forum', JSON.stringify(forumPosts));
+    renderForum();
+  }
+}
+
+function renderForum() {
+  const list = document.getElementById('forumList');
+  if (!list) return;
+  list.innerHTML = forumPosts.map(p => `
+    <div class="forum-post">
+      <div class="forum-header">
+        <div class="forum-author">
+          <div class="forum-avatar">${p.author.charAt(0)}</div>
+          <div>
+            <div class="forum-name">${p.author}</div>
+            <div class="forum-role">${p.role}</div>
+          </div>
+        </div>
+        <div class="forum-date">${p.date}</div>
+      </div>
+      <div class="forum-body">${p.content}</div>
+      ${p.replies.length ? `<div class="forum-replies">${p.replies.map(r => `
+        <div class="forum-reply">
+          <div class="forum-reply-head">
+            <span class="forum-reply-name">${r.author}</span>
+            <span class="forum-reply-date">${r.date}</span>
+          </div>
+          <div class="forum-reply-body">${r.content}</div>
+        </div>`).join('')}</div>` : ''}
+      <div class="forum-reply-form">
+        <input type="text" id="reply-${p.id}" class="form-input" style="flex:1" placeholder="Balas diskusi...">
+        <button class="btn-primary" style="font-size:.72rem;padding:8px 14px" onclick="addReply(${p.id})">Balas</button>
+      </div>
+    </div>`).join('');
+}
+
+/* =================== AI CHAT =================== */
+function initChat() {
+  chatMessages = [{role:'bot', text:'Siap! Saya AI Assistant ArmyHub. Tanyakan tentang SOP, regulasi latihan, syarat kenaikan pangkat, atau ringkasan dokumen militer.'}];
+  renderChat();
+}
+
+function sendChat() {
+  const input = document.getElementById('chatInput');
+  const txt = input.value.trim();
+  if (!txt) return;
+  chatMessages.push({role:'user', text:txt});
+  input.value = '';
+  renderChat();
+
+  setTimeout(() => {
+    const lower = txt.toLowerCase();
+    let res = 'Siap! Saya dapat membantu mencari dokumen SOP, menerangkan regulasi cuti tahunan, menjelaskan skema tes kesamaptaan, atau menghitung tunjangan. Silakan masukkan kata kunci yang lebih spesifik.';
+    for (const ai of AI_RESPONSES) {
+      if (ai.kw.some(k => lower.includes(k))) { res = ai.res; break; }
+    }
+    chatMessages.push({role:'bot', text:res});
+    renderChat();
+  }, 700);
+}
+
+function renderChat() {
+  const el = document.getElementById('chatMessages');
+  el.innerHTML = chatMessages.map(m => `
+    <div class="chat-msg ${m.role === 'user' ? 'user' : 'bot'}">
+      <div class="chat-bubble">${m.text}</div>
+    </div>`).join('');
+  el.scrollTop = el.scrollHeight;
+}
+
+/* =================== INIT =================== */
+renderFitness();
+calcSalary();
+renderExpenses();
+renderModules();
+renderForum();
+initChat();
+</script>
+</body>
+</html>
